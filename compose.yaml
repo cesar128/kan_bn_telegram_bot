@@ -7,5 +7,18 @@ services:
     env_file:
       - .env
     volumes:
-      - /db:/app/db
+      - db:/app/db
     restart: unless-stopped
+    networks:
+      - default
+      - kanbn
+
+volumes:
+  db:
+
+networks:
+  # Kan's compose network, so the bot reaches the API at http://kan-web:3000/
+  # instead of going out through the public URL.
+  kanbn:
+    external: true
+    name: kanbn_default
