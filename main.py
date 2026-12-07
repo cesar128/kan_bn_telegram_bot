@@ -19,9 +19,9 @@ TELEGRAM_THREAD_ID = os.getenv("TELEGRAM_THREAD_ID")
 WORKSPACE_ID = os.getenv("WORKSPACE_ID")
 BOARD_ID = os.getenv("BOARD_ID")
 
-# Kan allows about 100 requests per 10 seconds; beyond that it answers 429
-# (or 500 when called directly). Stay below it and retry when we hit it.
-REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.15"))
+# Kan allows 100 API requests per minute per API key; beyond that it answers
+# 429 (or 500 when called directly). Stay below it and retry when we hit it.
+REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.65"))
 POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "60"))
 MAX_RETRIES = 4
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
@@ -62,7 +62,7 @@ def get_json(endpoint):
             if retry_after.isdigit():
                 time.sleep(min(int(retry_after), 60))
         if attempt < MAX_RETRIES:
-            time.sleep(2**attempt * 2)  # 2, 4, 8, 16 s
+            time.sleep(2**attempt * 5)  # 5, 10, 20, 40 s
     raise KanError(f"{endpoint}: {error}")
 
 
